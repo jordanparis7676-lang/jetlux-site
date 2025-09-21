@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JetLux — Packs VIP</title>
+  <style>
+    /* --- Reset & base --- */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#0b0b0f 0%, #141416 100%); color:#fff}
+    a{color:inherit;text-decoration:none}
+
+    /* --- Container --- */
+    .container{max-width:1100px;margin:28px auto;padding:24px}
+
+    /* --- Header --- */
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{
+      width:64px;height:64px;border-radius:12px;
+      background:radial-gradient(circle at 30% 30%, #fff 0%, #ffd700 20%, #c59b00 40%, #3a3a3a 100%);
+      box-shadow:0 6px 18px rgba(0,0,0,.6), 0 0 18px rgba(255,215,0,.15) inset;
+      display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;
+      font-size:22px
+    }
+    .title{font-size:20px}
+    .tag{font-size:12px;color:#ffd966}
+
+    /* --- Lang / Cart --- */
+    .controls{display:flex;align-items:center;gap:14px}
+    select.lang{background:#0f0f12;border:1px solid #333;padding:8px;border-radius:8px;color:#fff}
+    .cart-btn{background:linear-gradient(90deg,#ffd700,#ffb400);color:#111;padding:10px 14px;border-radius:10px;font-weight:700;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(255,181,0,.12)}
+
+    /* --- Hero --- */
+    .hero{display:flex;gap:28px;align-items:center;padding:26px;border-radius:16px;background:linear-gradient(180deg,rgba(255,215,0,0.06),rgba(255,215,0,0.02));margin-bottom:20px}
+    .hero .left{flex:1}
+    .hero h1{font-size:32px;letter-spacing:1px}
+    .hero p{margin-top:10px;color:#e6e6e6;opacity:.9}
+    .hero .cta{margin-top:18px}
+
+    /* --- Packs grid --- */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:20px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(0,0,0,0.12));padding:18px;border-radius:14px;border:1px solid rgba(255,215,0,0.07);box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+    .card h3{font-size:20px;margin-bottom:6px}
+    .price{font-size:20px;font-weight:800;color:#ffd700;margin-bottom:12px}
+    .card p{font-size:13px;color:#ddd;margin-bottom:14px}
+    .card .actions{display:flex;gap:10px;align-items:center}
+    .qty{width:64px;padding:8px;border-radius:8px;border:1px solid #333;background:#0a0a0b;color:#fff;text-align:center}
+
+    /* --- Cart modal --- */
+    .modal{position:fixed;right:18px;bottom:18px;background:#0b0b0d;border-radius:12px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);width:320px;max-width:90%;display:none;z-index:50}
+    .modal.show{display:block}
+    .modal h4{margin-bottom:8px}
+    .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.04)}
+    .total{font-weight:800;font-size:18px;margin-top:10px}
+    .small{font-size:12px;color:#bbb;margin-top:8px}
+    .checkout{width:100%;margin-top:10px;padding:10px;border-radius:8px;border:none;background:linear-gradient(90deg,#28a745,#1e7e34);color:#fff;font-weight:700}
+
+    /* --- Footer --- */
+    footer{margin-top:26px;text-align:center;color:#bbb;font-size:13px}
+
+    /* --- bling anim --- */
+    .bling{animation:glow 2.8s ease-in-out infinite}
+    @keyframes glow{
+      0%{text-shadow:0 0 6px rgba(255,215,0,0.5)}
+      50%{text-shadow:0 0 18px rgba(255,215,0,0.95)}
+      100%{text-shadow:0 0 6px rgba(255,215,0,0.5)}
+    }
+
+    /* --- responsive tweaks --- */
+    @media (max-width:640px){ .hero{flex-direction:column;align-items:flex-start} .logo{width:54px;height:54px} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">JL</div>
+        <div>
+          <div class="title bling">JetLux</div>
+          <div class="tag">VIP Packs — Exclusive drops</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="lang" class="lang" aria-label="Language">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+        <button id="cartToggle" class="cart-btn">Cart (0)</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="left">
+          <h1 id="heroTitle">Packs exclusifs, gagne en style</h1>
+          <p id="heroDesc">Des packs prêt-à-utiliser — choisis ta coupure et paye en toute simplicité. Limite commande: <strong id="cap">500€</strong>.</p>
+          <div class="cta">
+            <button id="shopNow" class="cart-btn">Shop Now</button>
+          </div>
+        </div>
+        <div class="right">
+          <!-- Illustration simple -->
+          <svg width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="208" height="128" rx="12" fill="rgba(255,215,0,0.08)"/>
+            <text x="110" y="78" text-anchor="middle" fill="#ffd700" font-size="34" font-weight="700">€</text>
+          </svg>
+        </div>
+      </section>
+
+      <section>
+        <div class="grid" id="catalog">
+          <!-- cards injected by JS -->
+        </div>
+      </section>
+    </main>
+
+    <div class="modal" id="cartModal" aria-hidden="true">
+      <h4 id="cartTitle">Panier</h4>
+      <div id="cartItems"></div>
+      <div class="line">
+        <div>Total</div>
+        <div class="total" id="cartTotal">0€</div>
+      </div>
+      <div class="small" id="capNote">Limite par commande: 500€</div>
+
+      <!-- PayPal button placeholder -->
+      <div id="paypal-button-container" style="margin-top:12px"></div>
+
+      <button id="closeCart" class="checkout" style="background:#444;margin-top:8px">Fermer</button>
+    </div>
+
+    <footer>
+      <div><a href="#" id="legalToggle">Mentions légales</a></div>
+      <div style="margin-top:8px">Langues: Français (principal) — EN / ES disponibles</div>
+    </footer>
+
+    <!-- Mentions légales modal simple -->
+    <div id="legal" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#09090a;padding:20px;border-radius:12px;max-width:680px;box-shadow:0 20px 60px rgba(0,0,0,.7);z-index:80;color:#ccc">
+      <h3>Mentions légales</h3>
+      <p style="margin-top:10px">Ce site est une démonstration. Aucune transaction réelle n'est effectuée sans intégration PayPal et conformité des services.</p>
+      <p style="margin-top:8px;font-size:13px;color:#aaa">Remplacez le client-id PayPal dans le script pour activer le bouton en mode sandbox ou production.</p>
+      <div style="margin-top:14px;text-align:right"><button id="closeLegal" class="checkout" style="background:#222">Fermer</button></div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ---------------------------
+       Données / Traductions
+       --------------------------- */
+    const TRANSLATIONS = {
+      fr: {
+        heroTitle: "Packs exclusifs, gagne en style",
+        heroDesc: "Des packs prêt-à-utiliser — choisis ta coupure et paye en toute simplicité. Limite commande: ",
+        shopNow: "Acheter",
+        cart: "Panier",
+        legal: "Mentions légales",
+        capNote: "Limite par commande: 500€",
+        cartEmpty: "Panier vide",
+        checkout: "Procéder au paiement",
+        close: "Fermer"
+      },
+      en: {
+        heroTitle: "Exclusive packs, level up your style",
+        heroDesc: "Ready-to-use packs — pick your denomination and pay easily. Order cap: ",
+        shopNow: "Shop Now",
+        cart: "Cart",
+        legal: "Legal notice",
+        capNote: "Order cap: €500",
+        cartEmpty: "Cart is empty",
+        checkout: "Proceed to payment",
+        close: "Close"
+      },
+      es: {
+        heroTitle: "Packs exclusivos, sube tu estilo",
+        heroDesc: "Packs listos — elige tu denominación y paga fácilmente. Límite de pedido: ",
+        shopNow: "Comprar",
+        cart: "Carrito",
+        legal: "Aviso legal",
+        capNote: "Límite por pedido: 500€",
+        cartEmpty: "Carrito vacío",
+        checkout: "Proceder al pago",
+        close: "Cerrar"
+      }
+    };
+
+    const CATALOG = [
+      { id: "p10", label: "Coupure 10€", value: 10, desc: "Pack instantané" },
+      { id: "p20", label: "Coupure 20€", value: 20, desc: "Pack populaire" },
+      { id: "p50", label: "Coupure 50€", value: 50, desc: "Pack premium" }
+    ];
+
+    const ORDER_CAP = 500; // plafond par commande
+
+    /* ---------------------------
+       État
+       --------------------------- */
+    let lang = 'fr';
+    let cart = {}; // id -> qty
+
+    /* ---------------------------
+       Utils
+       --------------------------- */
+    function formatEuro(n) { return n.toLocaleString(lang === 'fr' ? 'fr-FR' : (lang === 'es' ? 'es-ES' : 'en-EN'), {style:'currency', currency:'EUR'}); }
+
+    /* ---------------------------
+       Rendu catalog
+       --------------------------- */
+    const catalogEl = document.getElementById('catalog');
+    function renderCatalog() {
+      catalogEl.innerHTML = '';
+      CATALOG.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${item.label}</h3>
+          <div class="price">${formatEuro(item.value)}</div>
+          <p>${item.desc}</p>
+          <div class="actions">
+            <input type="number" min="0" max="${Math.floor(ORDER_CAP / item.value)}" value="0" class="qty" id="qty-${item.id}" />
+            <button data-id="${item.id}" class="cart-btn small-btn">${TRANSLATIONS[lang].shopNow}</button>
+          </div>
+        `;
+        catalogEl.appendChild(card);
+        // hook quantity / add
+        card.querySelector('.small-btn').addEventListener('click', (e) => {
+          const id = e.currentTarget.getAttribute('data-id');
+          const q = parseInt(card.querySelector('.qty').value) || 0;
+          if (q <= 0) { alert('Choisis une quantité > 0'); return; }
+          addToCart(id, q);
+        });
+      });
+    }
+
+    /* ---------------------------
+       Cart management
+       --------------------------- */
+    function addToCart(id, qty){
+      // calculate current total and new item total to enforce cap
+      const currentTotal = cartTotal();
+      const itemVal = CATALOG.find(x=>x.id===id).value;
+      const addedSum = itemVal * qty;
+      if (currentTotal + addedSum > ORDER_CAP) {
+        alert('Limite par commande atteinte (' + formatEuro(ORDER_CAP) + '). Ajuste la quantité.');
+        return;
+      }
+      cart[id] = (cart[id] || 0) + qty;
+      updateCartUI();
+    }
+
+    function cartTotal(){
+      return Object.entries(cart).reduce((s,[id,q]) => {
+        const v = CATALOG.find(x=>x.id===id).value;
+        return s + v * q;
+      },0);
+    }
+
+    function cartCount(){
+      return Object.values(cart).reduce((a,b)=>a+b,0);
+    }
+
+    function updateCartUI(){
+      document.getElementById('cartToggle').innerText = `${TRANSLATIONS[lang].cart} (${cartCount()})`;
+      // render modal contents
+      const itemsEl = document.getElementById('cartItems');
+      itemsEl.innerHTML = '';
+      if (cartCount() === 0) {
+        itemsEl.innerHTML = `<div class="small">${TRANSLATIONS[lang].cartEmpty}</div>`;
+      } else {
+        for (const [id, q] of Object.entries(cart)) {
+          const item = CATALOG.find(x=>x.id===id);
+          const line = document.createElement('div');
+          line.className = 'line';
+          line.innerHTML = `<div>${item.label} × ${q}</div><div>${formatEuro(item.value*q)}</div>`;
+          itemsEl.appendChild(line);
+        }
+      }
+      document.getElementById('cartTotal').innerText = formatEuro(cartTotal());
+    }
+
+    /* ---------------------------
+       Modal toggle
+       --------------------------- */
+    const cartModal = document.getElementById('cartModal');
+    document.getElementById('cartToggle').addEventListener('click', () => {
+      cartModal.classList.toggle('show');
+      document.getElementById('cartModal').setAttribute('aria-hidden', !cartModal.classList.contains('show'));
+    });
+    document.getElementById('closeCart').addEventListener('click', ()=>{ cartModal.classList.remove('show'); });
+
+    document.getElementById('shopNow').addEventListener('click', ()=>{ window.scrollTo({top:document.getElementById('catalog').offsetTop - 30, behavior:'smooth'}); });
+
+    /* ---------------------------
+       Lang switch
+       --------------------------- */
+    document.getElementById('lang').addEventListener('change', (e)=>{
+      lang = e.target.value;
+      localize();
+    });
+
+    function localize(){
+      const t = TRANSLATIONS[lang];
+      document.getElementById('heroTitle').innerText = t.heroTitle;
+      document.getElementById('heroDesc').innerText = t.heroDesc + (lang==='fr' ? 'Limite commande: ' + formatEuro(ORDER_CAP) : '');
+      document.getElementById('shopNow').innerText = t.shopNow;
+      document.getElementById('cartToggle').innerText = `${t.cart} (${cartCount()})`;
+      document.getElementById('legalToggle').innerText = t.legal;
+      document.getElementById('capNote').innerText = t.capNote;
+      renderCatalog();
+      updateCartUI();
+    }
+
+    /* ---------------------------
+       Mentions légales toggle
+       --------------------------- */
+    document.getElementById('legalToggle').addEventListener('click', (e)=>{ e.preventDefault(); document.getElementById('legal').style.display='block'; });
+    document.getElementById('closeLegal').addEventListener('click', ()=>{ document.getElementById('legal').style.display='none'; });
+
+    /* ---------------------------
+       PayPal Buttons (client-side demo)
+       --------------------------- */
+    // NOTE: Remplace REPLACE_WITH_YOUR_CLIENT_ID par ton vrai client-id PayPal (sandbox ou production)
+    const PAYPAL_CLIENT_ID = 'REPLACE_WITH_YOUR_CLIENT_ID';
+
+    function loadPayPalSdk(cb){
+      if (document.getElementById('paypal-sdk')) { cb(); return; }
+      const s = document.createElement('script');
+      s.id = 'paypal-sdk';
+      s.src = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&currency=EUR`;
+      s.onload = cb;
+      s.onerror = ()=>{ console.warn('Impossible de charger le SDK PayPal.'); };
+      document.head.appendChild(s);
+    }
+
+    function renderPayPalButton(){
+      const container = document.getElementById('paypal-button-container');
+      container.innerHTML = '';
+      if (cartCount() === 0) {
+        container.innerHTML = '<div style="color:#bbb;font-size:13px">Ajoute des packs pour payer</div>';
+        return;
+      }
+      loadPayPalSdk(()=> {
+        // if PayPal not configured, show instruction
+        if (PAYPAL_CLIENT_ID === 'REPLACE_WITH_YOUR_CLIENT_ID') {
+          container.innerHTML = '<div style="color:#f5d28a;font-size:13px">Remplacez <code>REPLACE_WITH_YOUR_CLIENT_ID</code> par votre client-id PayPal pour activer le paiement (sandbox ou live).</div>';
+          return;
+        }
+        if (typeof paypal === 'undefined') { container.innerHTML = '<div style="color:#f88">Erreur chargement PayPal</div>'; return; }
+        paypal.Buttons({
+          style: { layout: 'vertical', color:'gold', shape:'pill', label:'pay' },
+          createOrder: function(data, actions) {
+            const total = cartTotal().toFixed(2);
+            return actions.order.create({
+              purchase_units: [{
+                amount: { value: total, currency_code: 'EUR' },
+                description: 'JetLux VIP Packs'
+              }]
+            });
+          },
+          onApprove: function(data, actions) {
+            return actions.order.capture().then(function(details) {
+              alert('Paiement accepté ! Transaction : ' + details.id + '. Merci.');
+              // clear cart after success (demo)
+              cart = {};
+              updateCartUI();
+              renderPayPalButton();
+            });
+          },
+          onError: function(err){
+            console.error(err);
+            alert('Erreur PayPal : ' + err);
+          }
+        }).render('#paypal-button-container');
+      });
+    }
+
+    /* ---------------------------
+       Init
+       --------------------------- */
+    (function init(){
+      renderCatalog();
+      localize();
+      updateCartUI();
+
+      // refresh PayPal button whenever cart changes (simple approach)
+      const observer = new MutationObserver(()=>{ renderPayPalButton(); });
+      observer.observe(document.getElementById('cartItems'), {childList:true, subtree:true});
+
+      // also update when opening modal
+      document.getElementById('cartToggle').addEventListener('click', ()=>{ renderPayPalButton(); });
+
+      // quick cap enforcement: disable adding too many by calculation on quantity input
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.matches('.qty')) {
+          const max = parseInt(e.target.getAttribute('max'));
+          if (parseInt(e.target.value) > max) e.target.value = max;
+          if (parseInt(e.target.value) < 0) e.target.value = 0;
+        }
+      });
+    })();
+
+  </script>
+</body>
+</html>
